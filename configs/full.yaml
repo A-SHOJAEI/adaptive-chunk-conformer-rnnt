@@ -1,0 +1,80 @@
+project:
+  name: adaptive-chunk-conformer-rnnt
+  artifacts_dir: artifacts
+
+data:
+  source: librispeech
+  root_dir: data
+  manifest_dir: data/manifests
+  sample_rate: 16000
+  num_mels: 80
+  frame_length_ms: 25
+  frame_shift_ms: 10
+  librispeech:
+    subsets:
+      - train-clean-100
+      - train-clean-360
+      - dev-clean
+      - dev-other
+      - test-clean
+      - test-other
+    urls:
+      - https://www.openslr.org/resources/12/train-clean-100.tar.gz
+      - https://www.openslr.org/resources/12/train-clean-360.tar.gz
+      - https://www.openslr.org/resources/12/dev-clean.tar.gz
+      - https://www.openslr.org/resources/12/dev-other.tar.gz
+      - https://www.openslr.org/resources/12/test-clean.tar.gz
+      - https://www.openslr.org/resources/12/test-other.tar.gz
+    md5_url: https://www.openslr.org/resources/12/md5sum.txt
+    extract_dir: data/raw
+    download_dir: data/downloads
+
+model:
+  encoder_dim: 256
+  num_encoder_layers: 8
+  num_attention_heads: 4
+  ffn_dim: 1024
+  predictor_dim: 256
+  predictor_layers: 2
+  joint_dim: 256
+  chunk:
+    fixed_size: 16
+    lookahead: 4
+    adaptive_min: 8
+    adaptive_max: 32
+
+training:
+  train_variants:
+    - fixed_chunk_streaming_conformer_rnnt
+    - adaptive_chunk_conformer_rnnt
+    - adaptive_policy_without_latency_regularizer
+  epochs: 30
+  batch_size: 8
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  grad_clip_norm: 5.0
+  num_workers: 8
+  amp: true
+  speed_perturb: true
+  speed_perturb_factors: [0.9, 1.0, 1.1]
+  specaugment: true
+  freq_mask_param: 20
+  time_mask_param: 40
+  latency_regularizer_weight: 0.02
+
+evaluation:
+  eval_variants:
+    - fixed_chunk_streaming_conformer_rnnt
+    - adaptive_chunk_conformer_rnnt
+    - adaptive_policy_without_latency_regularizer
+  splits:
+    - test-clean
+    - test-other
+  batch_size: 8
+  num_workers: 4
+
+reproducibility:
+  seed: 1337
+  deterministic_algorithms: true
+  cudnn_deterministic: true
+  cudnn_benchmark: false

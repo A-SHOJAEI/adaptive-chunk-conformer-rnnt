@@ -1,0 +1,68 @@
+project:
+  name: adaptive-chunk-conformer-rnnt
+  artifacts_dir: artifacts
+
+data:
+  source: synthetic
+  root_dir: data
+  manifest_dir: data/manifests
+  sample_rate: 16000
+  num_mels: 80
+  frame_length_ms: 25
+  frame_shift_ms: 10
+  synthetic:
+    train_samples: 24
+    dev_samples: 8
+    test_samples: 8
+    min_duration_sec: 0.6
+    max_duration_sec: 1.2
+
+model:
+  encoder_dim: 96
+  num_encoder_layers: 2
+  num_attention_heads: 4
+  ffn_dim: 192
+  predictor_dim: 96
+  predictor_layers: 1
+  joint_dim: 96
+  chunk:
+    fixed_size: 8
+    lookahead: 2
+    adaptive_min: 4
+    adaptive_max: 16
+
+training:
+  train_variants:
+    - fixed_chunk_streaming_conformer_rnnt
+    - adaptive_chunk_conformer_rnnt
+    - adaptive_policy_without_latency_regularizer
+  epochs: 1
+  batch_size: 4
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  grad_clip_norm: 5.0
+  num_workers: 0
+  amp: true
+  speed_perturb: true
+  speed_perturb_factors: [0.9, 1.0, 1.1]
+  specaugment: true
+  freq_mask_param: 6
+  time_mask_param: 12
+  latency_regularizer_weight: 0.02
+
+evaluation:
+  eval_variants:
+    - fixed_chunk_streaming_conformer_rnnt
+    - adaptive_chunk_conformer_rnnt
+    - adaptive_policy_without_latency_regularizer
+  splits:
+    - test-clean
+    - test-other
+  batch_size: 4
+  num_workers: 0
+
+reproducibility:
+  seed: 1337
+  deterministic_algorithms: true
+  cudnn_deterministic: true
+  cudnn_benchmark: false

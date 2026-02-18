@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+artifacts/checkpoints/
+artifacts/tmp/
+
+# Keep generated summary artifacts optional for tracking
+# artifacts/results.json
+# artifacts/report.md
+
+data/downloads/
+data/raw/
+data/synthetic/
+data/manifests/*.jsonl
+data/manifests/index.json
